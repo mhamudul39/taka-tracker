@@ -1,0 +1,6 @@
+{
+  "name": "টাকা-ট্র্যাকার (Taka Tracker)",
+  "description": "বাংলাদেশী শিক্ষার্থীদের জন্য একটি সহজ এবং শক্তিশালী খরচ ট্র্যাকিং অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

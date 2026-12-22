@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with configuration",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "isDarkMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Transaction record for income or expense",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "note": { "type": "string" },
+        "isRecurring": { "type": "boolean" },
+        "recurringType": { "type": "string" },
+        "lastGeneratedDate": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "category", "amount", "date"]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Budget configuration for a category",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "userId": { "type": "string" },
+        "limit": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "userId", "limit"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "Savings goal description",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentSaved": { "type": "number" },
+        "deadline": { "type": "string" },
+        "emoji": { "type": "string" },
+        "isCompleted": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "targetAmount", "currentSaved", "deadline", "emoji", "isCompleted"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profile with configuration"
+    },
+    "users/{userId}/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Transactions associated with a user"
+    },
+    "users/{userId}/budgets/{budgetId}": {
+      "schema": "Budget",
+      "description": "Category budgets for a user"
+    },
+    "users/{userId}/goals/{goalId}": {
+      "schema": "SavingsGoal",
+      "description": "Savings goals for a user"
+    }
+  }
+}

@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default safety catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true || 
+        request.auth.token.firebase.sign_in_provider == 'google.com'
+      );
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity-specific validation checks
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId']) &&
+             data.keys().size() <= 3 &&
+             data.userId is string &&
+             data.userId.size() <= 128 &&
+             (!data.keys().contains('isDarkMode') || data.isDarkMode is bool);
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'userId', 'type', 'category', 'amount', 'date']) &&
+             data.keys().size() <= 11 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.type is string && (data.type == 'income' || data.type == 'expense') &&
+             data.category is string && data.category.size() <= 128 &&
+             data.amount is number && data.amount >= 0 &&
+             data.date is string && data.date.size() <= 64 &&
+             (!data.keys().contains('note') || (data.note is string && data.note.size() <= 500)) &&
+             (!data.keys().contains('isRecurring') || data.isRecurring is bool) &&
+             (!data.keys().contains('recurringType') || (data.recurringType is string && data.recurringType.size() <= 64)) &&
+             (!data.keys().contains('lastGeneratedDate') || (data.lastGeneratedDate is string && data.lastGeneratedDate.size() <= 64));
+    }
+
+    function isValidBudget(data) {
+      return data.keys().hasAll(['category', 'userId', 'limit']) &&
+             data.keys().size() <= 4 &&
+             data.category is string && data.category.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.limit is number && data.limit >= 0;
+    }
+
+    function isValidSavingsGoal(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'targetAmount', 'currentSaved', 'deadline', 'emoji', 'isCompleted']) &&
+             data.keys().size() <= 9 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.targetAmount is number && data.targetAmount >= 0 &&
+             data.currentSaved is number && data.currentSaved >= 0 &&
+             data.deadline is string && data.deadline.size() <= 64 &&
+             data.emoji is string && data.emoji.size() <= 32 &&
+             data.isCompleted is bool;
+    }
+
+    // Match patterns
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().userId == request.auth.uid;
+      allow update: if isOwner(userId) && isValidUser(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isOwner(userId);
+
+      match /transactions/{transactionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(transactionId) && isValidTransaction(incoming()) && incoming().userId == request.auth.uid;
+        allow update: if isOwner(userId) && isValidId(transactionId) && isValidTransaction(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+
+      match /budgets/{budgetId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(budgetId) && isValidBudget(incoming()) && incoming().userId == request.auth.uid;
+        allow update: if isOwner(userId) && isValidId(budgetId) && isValidBudget(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId) && isValidId(budgetId);
+      }
+
+      match /goals/{goalId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(goalId) && isValidSavingsGoal(incoming()) && incoming().userId == request.auth.uid;
+        allow update: if isOwner(userId) && isValidId(goalId) && isValidSavingsGoal(incoming()) && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "টাকা-ট্র্যাকার (Taka Tracker)",
+  "short_name": "টাকা-ট্র্যাকার",
+  "description": "বাংলাদেশী শিক্ষার্থীদের জন্য একটি সহজ এবং শক্তিশালী খরচ ট্র্যাকিং অ্যাপ।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#00704A",
+  "icons": [
+    {
+      "src": "https://ais-pre-luuywsfhwb4vdyu7vcaqqq-524172506395.asia-southeast1.run.app/api/attachments/4207945d-752d-4581-9f26-7a13d778d212",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ais-pre-luuywsfhwb4vdyu7vcaqqq-524172506395.asia-southeast1.run.app/api/attachments/4207945d-752d-4581-9f26-7a13d778d212",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ais-pre-luuywsfhwb4vdyu7vcaqqq-524172506395.asia-southeast1.run.app/api/attachments/4207945d-752d-4581-9f26-7a13d778d212",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
